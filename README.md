@@ -1,107 +1,105 @@
-# LRP(Left-Right-Receiving Parameter) 主句范式
+# LRP (Left-Right-Receiving Parameter) Main Clause Paradigm
 
-> *30 70 between 0 100  -> true*<br>
+> *30 70 between 0 100  -> true*  
 > *1 2 . . . 99 100 sum  -> 5050*
 
-你愿意写这样的代码吗? 如果代码真的读写变得像说话一样自然, 会发生什么呢?
+Would you write code like this? What would happen if code truly read and wrote as naturally as you speak?
 
-**LRP(Left-Right-Receiving Parameter) 主句范式** 是一种极简优雅的语法约定, 或者说, 表达式范式, 贯彻最小改动原则的同时,
-让任何函数都可以用"主语(左参数) + 谓语(函数) + 宾语(右参数)"的自然语序调用。
+**LRP (Left-Right-Receiving Parameter) Main Clause Paradigm** is a minimal and elegant syntax convention — or rather, an expression paradigm. Following the principle of least change, it allows any function to be called in the natural order of "subject (left arguments) + verb (function) + object (right arguments)".
 
-- 无需新关键字, 无需复杂解析器, 无需牺牲可读写性
-- 只需在参数名上加一个微小标记(`$`)
-- 几乎可以在任何语言中用简单预处理器实现
+- No new keywords, no complex parsers, no sacrifice in readability
+- Just a tiny marker (`$`) on parameter names
+- Implementable in almost any language with a simple preprocessor
 
-## 为什么"最小惊讶"
+## Why "Minimal Wonder"
 
-当你第一次看到 `30 70 between 0 100` 时, 是否想过:  
-*"是不是所有函数都这么自然?"*
+When you first saw `30 70 between 0 100`, did you think:  
+*"Shouldn't all functions be this natural?"*
 
-LRP 把语言设计者的权力正式交到了每个程序员手中, 或者说, 你本就可以。
+LRP hands the power of language design to every programmer — or rather, reminds you that you always could.
 
-## 例子
+## Examples
 
-纯正LRP(伪代码):
+Pure LRP (pseudocode):
 ```text
 name define($lr_lower = null, $lr_upper,
             lower = 0, upper = 100):
     if lr_lower == null: lr_lower = lr_upper
-    return (lower <= lrp_lower <= lrp_upper) && (lrp_lower <= lrp_upper <= upper)
+    return (lower <= lr_lower <= lr_upper) && (lr_lower <= lr_upper <= upper)
 ```
 
-python版:
+Python version:
 ```python
-# py不支持$符号作为前缀, 使用其他前缀即可, 此处使用lrp_, 以及因为py语法问题, 不展示默认值主语
+# Python does not allow `$` in identifiers, so we use `lrp_` prefix instead
 @lrp_converter("lrp_")
 def between(lrp_lower: int | float,
-            lrp_upper: int | float,  # 建议主语定义结束时换行
+            lrp_upper: int | float,
             lower: int | float = 0,
             upper: int | float = 100) -> bool:
-            
     return lower <= lrp_lower <= lrp_upper and lrp_lower <= lrp_upper <= upper
 
-# 现在可以像英语句子一样调用(py原生语法的极简实现, 非纯正LRP):
-[30, 70] - between                 # True(使用默认 0, 100)
+# Native-like simulation using Python syntax (non-pure LRP):
+[30, 70] - between                 # True (using default 0, 100)
 [30, 70] - between - [10, 80]      # False
 
-# 或者原汁原味(用预处理器lrp_evalier处理纯正LRP的字符串)
-lrp_evalier("30 70 between")            # True(使用默认 0, 100)
+# Pure LRP (using the lrp_evalier preprocessor on strings)
+lrp_evalier("30 70 between")            # True (using default 0, 100)
 lrp_evalier("30 70 between 10 80")      # False
 ```
 
-`$` 前缀标记的参数向左接收值, 其余参数从右边获取。
+Parameters marked with the `$` prefix receive values from the left; other parameters come from the right.
 
-## 当前状态
+## Current Status
 
-- ✅ 概念形式化(2026年4月3日)
-- ✅ 在 HeptScript 中实现(Lark 解析器 -> AST)
-- ✅ 最小 Python/JS 示例就绪(见 `examples/`)
-- ⚠️ 优先级：分层优先级并使用括号分组, 复杂场景下可能存在歧义, 欢迎提供解决方案
+- ✅ Concept formalized (April 3, 2026)
+- ✅ Implemented in HeptScript (Lark parser → AST)
+- ✅ Minimal Python/JS examples ready (see `examples/`)
+- ⚠️ Precedence: layered precedence with parentheses grouping; ambiguous cases may exist — solutions welcome
 
-## 如何在你的语言中使用 LRP
+## How to Use LRP in Your Language
 
-你可以在**任何支持表达式且允许代码变换的语言**中用简单的代码变换实现 LRP 模式：
+You can implement LRP in **any language that supports expressions and allows code transformation** with a simple transformation process:
 
-1. 解析调用：`主语(左参数)1 主语2 . . . 谓语(函数) 宾语(右参数)1 宾语2 ...`
-2. 查找 `谓语(函数)`, 检查其参数名
-3. 对以 `$`(或其他指定前缀) 开头的参数处理
-4. 调用函数
+1. Parse the call: `left_arg1 left_arg2 ... verb right_arg1 right_arg2 ...`
+2. Look up the verb (function) and inspect its parameter names
+3. Handle parameters prefixed with `$` (or another designated prefix)
+4. Call the function
 
-参见 `examples/` 中的 Python 和 JavaScript 可运行示例。
+See the runnable Python and JavaScript examples in `examples/`.
 
-## 为什么是LRP
+## Why LRP
 
-> *"它将语言设计者的权利移交到了普通用户手中, 抹平了绝大部分的门槛工作。"*
+> *"It hands the language designer's power to ordinary users, and levels most of the barriers."*
 
-借助 LRP, 你不再受限于内置的中缀操作符或死板的前缀 `func(...)` 语法。你可以创建**领域专用动词**, 让代码读起来就像在描述业务逻辑。
+With LRP, you are no longer limited to built-in infix operators or the rigid `func(...)` prefix syntax. You can create **domain-specific verbs** that read like the problem domain itself.
 
-- 测试断言：`预期结果 应该是 42`
-- 数据查询：`从商品中选出价格 > 100 的 打九折`
-- 数学：`x 加上 y 再除以 2`
+- Test assertion: `expected result should be 42`
+- Data query: `products where price > 100 take 10% off`
+- Math: `x plus y over 2`
 
-## 下一步
+## Next Steps
 
-- [ ] 为 Python、JavaScript、Rust 等提供预处理器库
-- [ ] VSCode 语法高亮插件
-- [ ] 学术论文
+- [ ] Preprocessor libraries for Python, JavaScript, Rust, etc.
+- [ ] VSCode syntax highlighting extension
+- [ ] Academic paper
 
-## 参与进来
+## Get Involved
 
-- ⭐ 给本仓库加星, 表示你喜欢这个想法
-- 🐛 提交 issue 提问或建议
-- 🔁 把 `30 70 between 0 100` 这个例子分享给朋友
-- ✍️ 用 LRP 创造你自己的动词, 展示给我们看
+- ⭐ Star this repo to show you like the idea
+- 🐛 Open an issue to ask questions or suggest improvements
+- 🔁 Share the example `30 70 between 0 100` with friends
+- ✍️ Create your own LRP verb and show us
 
-## 常见问题
+## FAQ
 
-**Q：LRP 能用于语句(如 `if`、`for`)吗？**  
-答：LRP 是为**表达式级**函数调用设计的, 不打算替代控制流关键字。当然, 如果你将它们降级(提纯)为**表达式**就不一样了(笑)
+**Q: Can LRP be used for statements (e.g., `if`, `for`)?**  
+A: LRP is designed for **expression-level** function calls, not as a replacement for control flow keywords. (Though if you reduce them to expressions — that's a different story 😉)
 
-**Q：需要特殊的编译器吗？**  
-答：不需要。简单的源码到源码转换(甚至基于正则的预处理器)就足够了。
+**Q: Do I need a special compiler?**  
+A: No. A simple source-to-source transformation (or even a regex-based preprocessor) is sufficient.
 
-**Q：LRP 和 LR 解析器有关吗？**  
-答：无关。LRP 是 Left-Right-Receiving Parameter 的缩写, 名称最早来源于$前缀代表的左接受参数(Left-Received Parameter)。
+**Q: Is LRP related to LR parsers?**  
+A: No. LRP stands for Left-Right-Receiving Parameter. The name comes from the `$` prefix representing left-received parameters.
 
-**Q：像 `a b c d` 这样的歧义怎么办？**  
-答：LRP 不改变语言底层解析规则。你可以使用括号或定义动词优先级(与任何被允许的语言一样)。
+**Q: What about ambiguity like `a b c d`?**  
+A: LRP does not change the language's underlying parsing rules. You can use parentheses or define verb precedence (like in any language that allows it).

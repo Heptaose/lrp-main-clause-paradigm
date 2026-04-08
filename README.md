@@ -38,7 +38,7 @@ def between(lrp_lower: int | float,
             upper: int | float = 100) -> bool:
     return lower <= lrp_lower <= lrp_upper and lrp_lower <= lrp_upper <= upper
 
-# Native-like simulation using Python syntax (non-pure LRP):
+# Native-like simulation using Python syntax (py-special LRP):
 [30, 70] - between                 # True (using default 0, 100)
 [30, 70] - between - [10, 80]      # False
 

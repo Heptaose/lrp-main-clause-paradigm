@@ -40,7 +40,7 @@ def between(lrp_lower: int | float,
             
     return lower <= lrp_lower <= lrp_upper and lrp_lower <= lrp_upper <= upper
 
-# 现在可以像英语句子一样调用(py原生语法的极简实现, 非纯正LRP):
+# 现在可以像英语句子一样调用(py原生语法的极简实现, py版LRP):
 [30, 70] - between                 # True(使用默认 0, 100)
 [30, 70] - between - [10, 80]      # False
 
